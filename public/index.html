@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Volontyor+ — Jamiyat platformasi</title>
+<script src="https://cdn.jsdelivr.net/npm/davidshimjs-qrcodejs@0.0.2/qrcode.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style>
+  :root{
+    --ink:#0e2b26;
+    --paper:#f4f0e6;
+    --moss:#1f5c4d;
+    --moss-dark:#123c32;
+    --signal:#e8a33d;
+    --signal-2:#c2542c;
+    --line:#0e2b2622;
+    --card:#ffffff;
+    --card-2:#fdfcf8;
+    --ok:#2f7a4f;
+    --bad:#b3402f;
+    --radius:14px;
+    --sub-op:#3a3a3a99;
+    --field-bg:#fdfcf8;
+    --field-border:#0e2b2630;
+    font-family: 'Fraunces', Georgia, serif;
+    color-scheme: light;
+    transition: background .2s ease, color .2s ease;
+  }
+  html[data-theme="dark"]{
+    --ink:#eef2ee;
+    --paper:#0b1a17;
+    --moss:#3d9c81;
+    --moss-dark:#081713;
+    --signal:#f0b354;
+    --signal-2:#e07a4a;
+    --line:#eef2ee1f;
+    --card:#12241f;
+    --card-2:#0f1e1a;
+    --ok:#59c98b;
+    --bad:#e0685a;
+    --sub-op:#c8d6d0aa;
+    --field-bg:#0f1e1a;
+    --field-border:#eef2ee2a;
+    color-scheme: dark;
+  }
+  html[data-theme="dark"] .oauth-btn{ background:var(--card-2); color:var(--ink); }
+  html[data-theme="dark"] .qr-box{ background:#fff; }
+  html[data-theme="dark"] .session-cover{ background:linear-gradient(135deg,var(--moss),var(--moss-dark)); }
+  .theme-toggle{
+    background:transparent; border:1.5px solid #f4f0e63a; color:var(--paper);
+    width:38px; height:38px; border-radius:50%; cursor:pointer; font-size:16px;
+    display:flex; align-items:center; justify-content:center; flex:none;
+    transition:all .15s ease;
+  }
+  .theme-toggle:hover{ background:#f4f0e61a; }
+  @font-face{
+    font-family:'FrCond'; src:local('Arial Narrow'); font-weight:600;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+    min-height:100vh;
+  }
+  .band{
+    background-image: repeating-linear-gradient(135deg, var(--moss) 0 2px, transparent 2px 14px);
+    background-color:var(--moss-dark);
+    height:6px; width:100%;
+  }
+  header.top{
+    background:var(--moss-dark); color:var(--paper);
+    padding:22px 28px; display:flex; align-items:center; justify-content:space-between;
+    gap:16px; flex-wrap:wrap;
+  }
+  .brand{ display:flex; align-items:baseline; gap:10px; }
+  .brand .mark{
+    font-family: Georgia, serif; font-weight:900; font-size:26px; letter-spacing:-0.5px;
+    background:var(--signal); color:var(--moss-dark); padding:2px 10px; border-radius:6px;
+  }
+  .brand .tag{ font-size:12.5px; letter-spacing:0.14em; text-transform:uppercase; opacity:0.75; }
+  nav.tabs{ display:flex; gap:4px; flex-wrap:wrap; }
+  nav.tabs button{
+    background:transparent; border:1px solid #f4f0e63a; color:var(--paper);
+    padding:9px 14px; border-radius:999px; font-size:13.5px; cursor:pointer;
+    font-family: inherit; letter-spacing:0.02em;
+    transition:all .15s ease;
+  }
+  nav.tabs button:hover{ background:#f4f0e61a; }
+  nav.tabs button.active{ background:var(--signal); color:var(--moss-dark); border-color:var(--signal); font-weight:700;}
+  .userchip{
+    display:flex; align-items:center; gap:10px; background:#f4f0e614; padding:6px 12px 6px 6px; border-radius:999px;
+    font-size:13px;
+  }
+  .avatar{
+    width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-size:13px; color:var(--moss-dark);
+  }
+  main{ max-width:1080px; margin:0 auto; padding:36px 24px 90px; }
+  .view{ display:none; animation:fade .25s ease; }
+  .view.active{ display:block; }
+  @keyframes fade{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;} }
+  h1.pagehead{
+    font-size:clamp(28px,4vw,42px); margin:0 0 6px; letter-spacing:-0.5px; font-weight:800;
+  }
+  .sub{ color:var(--sub-op); font-size:15px; margin:0 0 30px; max-width:60ch; }
+  .eyebrow{
+    text-transform:uppercase; letter-spacing:0.16em; font-size:11.5px; font-weight:700; color:var(--signal-2);
+    margin-bottom:8px; display:block;
+  }
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:22px; box-shadow:0 1px 0 #0e2b2610;
+  }
+  .grid{ display:grid; gap:18px; }
+  .grid.cols-2{ grid-template-columns:1fr 1fr; }
+  .grid.cols-3{ grid-template-columns:repeat(3,1fr); }
+  @media(max-width:760px){ .grid.cols-2, .grid.cols-3{ grid-template-columns:1fr; } header.top{padding:16px;} main{padding:24px 16px 70px;} }
+
+  label{ display:block; font-size:12.5px; font-weight:700; letter-spacing:0.03em; margin:14px 0 6px; color:var(--moss-dark); }
+  input, select, textarea{
+    width:100%; padding:11px 12px; border-radius:9px; border:1.5px solid var(--field-border); background:var(--field-bg);
+    font-family:inherit; font-size:14.5px; color:var(--ink);
+  }
+  input:focus, select:focus, textarea:focus{ outline:2px solid var(--signal); border-color:var(--signal); }
+  textarea{ resize:vertical; min-height:70px; }
+  .btn{
+    display:inline-flex; align-items:center; gap:8px; justify-content:center;
+    background:var(--moss); color:#fff; border:none; padding:12px 20px; border-radius:999px;
+    font-weight:700; font-size:14px; cursor:pointer; font-family:inherit; letter-spacing:0.01em;
+    transition:transform .12s ease, background .15s ease;
+  }
+  .btn:hover{ background:var(--moss-dark); transform:translateY(-1px); }
+  .btn.gold{ background:var(--signal); color:var(--moss-dark); }
+  .btn.gold:hover{ background:#d4922f; }
+  .btn.ghost{ background:transparent; color:var(--moss-dark); border:1.5px solid var(--moss); }
+  .btn.ghost:hover{ background:var(--moss); color:#fff; }
+  .btn.danger{ background:var(--bad); }
+  .btn.block{ width:100%; }
+  .btn:disabled{ opacity:.5; cursor:not-allowed; transform:none; }
+  .btnrow{ display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
+
+  .auth-wrap{ max-width:460px; margin:40px auto; }
+  .auth-card{ background:var(--card); border:1px solid var(--line); border-radius:18px; padding:34px; }
+  .oauth-btn{
+    width:100%; display:flex; align-items:center; gap:10px; justify-content:center;
+    padding:12px; border-radius:10px; border:1.5px solid var(--field-border); background:var(--card-2); cursor:pointer;
+    font-family:inherit; font-weight:700; font-size:14px; margin-bottom:10px; color:var(--ink);
+  }
+  .oauth-btn:hover{ border-color:var(--moss); }
+  .oauth-btn .dot{ width:20px; height:20px; border-radius:5px; flex:none; }
+  .divider{ display:flex; align-items:center; gap:10px; margin:18px 0; color:var(--sub-op); font-size:12px; text-transform:uppercase; letter-spacing:0.1em;}
+  .divider::before, .divider::after{ content:''; flex:1; height:1px; background:var(--line); }
+  .note{ font-size:12px; color:var(--sub-op); margin-top:6px; line-height:1.5; }
+  .authtabs{ display:flex; gap:6px; background:var(--card-2); border:1px solid var(--line); border-radius:12px; padding:4px; margin-bottom:22px; }
+  .authtabs button{
+    flex:1; padding:10px 8px; border-radius:9px; border:none; background:transparent; cursor:pointer;
+    font-family:inherit; font-weight:700; font-size:13px; color:var(--ink); opacity:.6;
+  }
+  .authtabs button.active{ background:var(--moss); color:#fff; opacity:1; }
+
+  .session-card{ overflow:hidden; padding:0; display:flex; flex-direction:column; }
+  .session-cover{ height:150px; background:linear-gradient(135deg,var(--moss),var(--moss-dark)); position:relative; }
+  .session-cover img{ width:100%; height:100%; object-fit:cover; }
+  .session-body{ padding:18px 20px 20px; display:flex; flex-direction:column; gap:8px; flex:1; }
+  .session-date{ font-size:11.5px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; color:var(--signal-2); }
+  .session-title{ font-size:19px; font-weight:800; margin:0; }
+  .session-desc{ font-size:13.5px; color:#3a3a3a99; line-height:1.5; flex:1; }
+  .badge{ display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:700; padding:4px 10px; border-radius:999px; width:fit-content;}
+  .badge.ok{ background:#2f7a4f1a; color:var(--ok); }
+  .badge.bad{ background:#b3402f1a; color:var(--bad); }
+  .badge.wait{ background:#e8a33d22; color:#8a5a10; }
+
+  table{ width:100%; border-collapse:collapse; font-size:13.5px; }
+  th, td{ text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); }
+  th{ font-size:11px; text-transform:uppercase; letter-spacing:0.06em; color:var(--sub-op); }
+  tr:hover td{ background:var(--field-bg); }
+  .rank{ font-weight:800; font-family:Georgia,serif; font-size:15px; }
+  .rank.gold{ color:#b8860b; } .rank.silver{ color:#8a8a8a; } .rank.bronze{ color:#a5642a; }
+
+  .qr-box{ background:#fff; padding:16px; border-radius:12px; display:inline-block; border:1.5px dashed var(--moss); }
+  .stat{ text-align:center; }
+  .stat .num{ font-size:34px; font-weight:800; color:var(--moss-dark); line-height:1; }
+  .stat .lbl{ font-size:11.5px; text-transform:uppercase; letter-spacing:0.08em; color:var(--sub-op); margin-top:6px; }
+
+  .pill-filters{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px; }
+  .pill-filters button{
+    background:var(--card); color:var(--ink); border:1.5px solid var(--line); padding:7px 14px; border-radius:999px; font-size:13px;
+    cursor:pointer; font-family:inherit;
+  }
+  .pill-filters button.active{ background:var(--moss-dark); color:#fff; border-color:var(--moss-dark); }
+
+  #scanreader{ width:100%; max-width:420px; border-radius:12px; overflow:hidden; }
+  .toast{
+    position:fixed; bottom:26px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--moss-dark); color:#fff; padding:13px 22px; border-radius:999px; font-size:14px;
+    opacity:0; transition:all .25s ease; pointer-events:none; z-index:999; font-weight:600;
+    box-shadow:0 8px 24px #0e2b2640;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+  .empty{ text-align:center; padding:50px 20px; color:var(--sub-op); }
+  .empty .big{ font-size:34px; margin-bottom:8px; }
+  .hidden{ display:none !important; }
+  .close-x{ float:right; cursor:pointer; font-size:20px; background:none; border:none; color:var(--sub-op); }
+  .modal-bg{
+    position:fixed; inset:0; background:#0e2b26aa; display:flex; align-items:center; justify-content:center;
+    z-index:900; padding:20px;
+  }
+  .modal{ background:var(--card); border-radius:16px; padding:26px; max-width:440px; width:100%; max-height:88vh; overflow:auto; }
+  .region-pill{ font-size:11px; background:var(--field-bg); border:1px solid var(--line); padding:3px 9px; border-radius:6px; color:var(--ink); }
+  .mini-flex{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .team-tag{ font-size:11px; font-weight:800; padding:2px 8px; border-radius:6px; background:var(--moss); color:#fff; }
+  code.reflink{ display:block; background:var(--field-bg); border:1px solid var(--line); padding:10px 12px; border-radius:8px; font-size:12.5px; word-break:break-all; color:var(--ink); }
+  .history-row{ display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--line); font-size:13.5px; }
+  .history-row:last-child{ border:none; }
+  footer.foot{ text-align:center; padding:26px; font-size:12px; color:var(--sub-op); }
+  .lp-section{ padding:44px 0; border-top:1px solid var(--line); }
+  .lp-section:first-child{ border-top:none; }
+  .lp-hero{ padding:38px 0 14px; border:none; }
+  .feature-icon{ font-size:26px; margin-bottom:10px; display:block; }
+  .cta-banner{
+    background:linear-gradient(135deg,var(--moss-dark),var(--moss)); color:#fff; border-radius:20px;
+    padding:44px 36px; text-align:center; margin:20px 0 10px;
+  }
+  .cta-banner h2{ font-size:clamp(22px,3vw,30px); margin:0 0 10px; }
+  .cta-banner p{ opacity:.85; max-width:50ch; margin:0 auto 20px; font-size:14.5px; }
+  .role-badge{
+    display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:800;
+    padding:5px 12px; border-radius:999px; background:var(--field-bg); border:1px solid var(--line);
+    margin-bottom:16px;
+  }
+  .region-tagcloud{ display:flex; flex-wrap:wrap; gap:8px; }
+</style>
+</head>
+<body>
+
+<div class="band"></div>
+
+<div id="app"></div>
+<div id="toast" class="toast"></div>
+
+<script>
+/* ============================================================
+   VOLONTYOR+  —  single-file client-side platform
+   Storage: localStorage only (no backend / no database)
+   ============================================================ */
+
+const REGIONS = ["Toshkent shahri","Toshkent viloyati","Andijon","Farg'ona","Namangan","Samarqand","Buxoro","Xorazm","Qashqadaryo","Surxondaryo","Jizzax","Sirdaryo","Navoiy","Qoraqalpog'iston"];
+const POINTS = { checkin: 10, winner: 25, debater: 15, referral: 5 };
+const AVATAR_COLORS = ["#e8a33d","#c2542c","#1f5c4d","#7a8c3a","#a5642a","#3a6b7a"];
+
+// ---------- API / server state ----------
+const API_BASE = "/api/v1";
+const ACCESS_KEY = "volplus_access";
+const REFRESH_KEY = "volplus_refresh";
+let db = {users:[], sessions:[], registrations:[], currentUserId:null};
+
+function getAccess(){ return localStorage.getItem(ACCESS_KEY) || ""; }
+function setTokens(tokens){
+  if(tokens?.access) localStorage.setItem(ACCESS_KEY, tokens.access);
+  if(tokens?.refresh) localStorage.setItem(REFRESH_KEY, tokens.refresh);
+}
+function clearTokens(){ localStorage.removeItem(ACCESS_KEY); localStorage.removeItem(REFRESH_KEY); }
+
+async function refreshAccess(){
+  const refresh = localStorage.getItem(REFRESH_KEY);
+  if(!refresh) return false;
+  try{
+    const r = await fetch(API_BASE + "/auth/refresh/", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({refresh})});
+    if(!r.ok) throw new Error();
+    const data = await r.json();
+    localStorage.setItem(ACCESS_KEY, data.access);
+    if(data.refresh) localStorage.setItem(REFRESH_KEY, data.refresh);
+    return true;
+  }catch(e){ clearTokens(); return false; }
+}
+
+async function api(path, options={}, retry=true){
+  const headers = {...(options.headers||{})};
+  if(!(options.body instanceof FormData)) headers["Content-Type"] = headers["Content-Type"] || "application/json";
+  const token = getAccess();
+  const isAuthEndpoint = path.startsWith("/auth/") && path !== "/auth/refresh/";
+  if(token && !isAuthEndpoint) headers.Authorization = "Bearer " + token;
+  const res = await fetch(API_BASE + path, {...options, headers});
+  if(res.status===401 && retry && !isAuthEndpoint && await refreshAccess()) return api(path, options, false);
+  let data = null;
+  try{ data = await res.json(); }catch(e){}
+  if(!res.ok){
+    const err = new Error(data?.detail || data?.message || "Server xatosi");
+    err.status = res.status; err.data = data; throw err;
+  }
+  return data;
+}
+
+async function loadDB(){
+  try{
+    db = await api("/state/");
+  }catch(e){
+    if(e.status===401){ clearTokens(); db = await api("/state/"); }
+    else throw e;
+  }
+  return db;
+}
+async function refreshAndRender(){ await loadDB(); render(); }
+
+// ---------- theme ----------
+const THEME_KEY = "voluntplus_theme";
+function initTheme(){
+  const saved = localStorage.getItem(THEME_KEY);
+  const preferred = saved || (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  document.documentElement.setAttribute("data-theme", preferred);
+}
+function toggleTheme(){
+  const cur = document.documentElement.getAttribute("data-theme");
+  const next = cur === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  localStorage.setItem(THEME_KEY, next);
+  render();
+}
+function themeIcon(){ return document.documentElement.getAttribute("data-theme")==="dark" ? "☀️" : "🌙"; }
+initTheme();
+
+function uid(prefix="u"){ return prefix + "_" + Math.random().toString(36).slice(2,10); }
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(window.__tt); window.__tt = setTimeout(()=>t.classList.remove("show"), 2400);
+}
+function fmtDate(d){
+  try{ return new Date(d).toLocaleDateString("uz-UZ", {day:"2-digit", month:"long", year:"numeric"}); }catch(e){ return d; }
+}
+function currentUser(){ return db.users.find(u=>u.id===db.currentUserId) || null; }
+function initials(u){ return (u.firstName?.[0]||"?") + (u.lastName?.[0]||""); }
+
+// ---------- routing ----------
+let route = "landing";
+let mentorScanningSession = null;
+let html5QrInstance = null;
+
+function go(r){
+  route = r;
+  if(html5QrInstance){ try{ html5QrInstance.stop(); }catch(e){} html5QrInstance=null; }
+  render();
+}
+
+function render(){
+  const u = currentUser();
+  const app = document.getElementById("app");
+  if(!u){
+    if(route!=="landing" && route!=="auth") route = "landing";
+    app.innerHTML = `
+      <header class="top">
+        <div class="brand">
+          <span class="mark">V+</span>
+          <span class="tag">Volontyorlik jamiyati</span>
+        </div>
+        <nav class="tabs">
+          <button class="${route==='landing'?'active':''}" onclick="go('landing')">Bosh sahifa</button>
+          <button class="${route==='auth'?'active':''}" onclick="go('auth')">Kirish / Ro'yxatdan o'tish</button>
+        </nav>
+        <button class="theme-toggle" onclick="toggleTheme()" title="Mavzuni almashtirish">${themeIcon()}</button>
+      </header>
+      <main>
+        <div class="view active" id="viewport"></div>
+      </main>
+      <footer class="foot">Volontyor+ — ma'lumotlar xavfsiz server va online bazada saqlanadi.</footer>
+    `;
+    document.getElementById("viewport").innerHTML = route==="auth" ? renderAuth() : renderLanding();
+    attachAuthHandlers();
+    return;
+  }
+
+  app.innerHTML = `
+    <header class="top">
+      <div class="brand">
+        <span class="mark">V+</span>
+        <span class="tag">Volontyorlik jamiyati</span>
+      </div>
+      <nav class="tabs">
+        ${navBtn("home","Sessiyalar")}
+        ${navBtn("dashboard","Kabinet")}
+        ${navBtn("leaderboard","Reyting")}
+        ${u.role==="mentor"||u.role==="admin" ? navBtn("mentor","Mentor paneli") : ""}
+        ${u.role==="admin" ? navBtn("admin","Admin") : ""}
+      </nav>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <button class="theme-toggle" onclick="toggleTheme()" title="Mavzuni almashtirish">${themeIcon()}</button>
+        <div class="userchip">
+          <div class="avatar" style="background:${u.avatar}">${initials(u)}</div>
+          <div>
+            <div style="font-weight:700;">${u.firstName} ${u.lastName}</div>
+            <div style="opacity:.7; font-size:11px;">${u.points} ball · ${roleLabel(u.role)}</div>
+          </div>
+          <button class="close-x" style="font-size:14px;" title="Chiqish" onclick="logout()">⏻</button>
+        </div>
+      </div>
+    </header>
+    <main>
+      <div class="view active" id="viewport"></div>
+    </main>
+    <footer class="foot">Volontyor+ — ma'lumotlar xavfsiz server va online bazada saqlanadi.</footer>
+  `;
+  const vp = document.getElementById("viewport");
+  if(route==="home") vp.innerHTML = renderHome();
+  else if(route==="dashboard") vp.innerHTML = renderDashboard();
+  else if(route==="leaderboard") vp.innerHTML = renderLeaderboard();
+  else if(route==="mentor") vp.innerHTML = renderMentor();
+  else if(route==="admin") vp.innerHTML = renderAdmin();
+  else vp.innerHTML = renderHome();
+  afterRender();
+}
+
+function navBtn(r,label){
+  return `<button class="${route===r?'active':''}" onclick="go('${r}')">${label}</button>`;
+}
+function roleLabel(r){ return r==="admin"?"Admin":r==="mentor"?"Mentor":"Volontyor"; }
+
+// ---------- LANDING ----------
+function renderLanding(){
+  const sessCount = db.sessions.length;
+  const volCount = db.users.filter(u=>u.role==="user").length;
+  const mentorCount = db.users.filter(u=>u.role==="mentor").length;
+  const totalPoints = db.users.reduce((s,u)=>s+u.points,0);
+  const upcoming = [...db.sessions].sort((a,b)=>new Date(a.date)-new Date(b.date)).slice(0,3);
+  const topThree = [...db.users].sort((a,b)=>b.points-a.points).slice(0,3);
+
+  return `
+    <section class="lp-section lp-hero">
+      <span class="eyebrow">Mahalliy hamjamiyat platformasi</span>
+      <h1 class="pagehead" style="font-size:clamp(32px,5vw,54px); max-width:17ch;">Yordam ber, jamoa top, ballarni yig'.</h1>
+      <p class="sub" style="font-size:16.5px; max-width:58ch;">Volontyor+ — volontyorlik sessiyalariga ro'yxatdan o'tish, tadbir kuni QR-kod orqali soniyalarda check-in qilish, mentor jamoasiga qo'shilish va butun respublika bo'yicha reytingda o'z o'rningizni ko'rish uchun bitta joy. Ma'lumotlar serverdagi online bazada saqlanadi va barcha qurilmalarda bir xil ko'rinadi.</p>
+      <div class="btnrow">
+        <button class="btn gold" onclick="go('auth')">Volontyor sifatida ro'yxatdan o'tish</button>
+        <button class="btn ghost" onclick="go('auth')">Admin / Mentor kirishi</button>
+      </div>
+    </section>
+
+    <section class="lp-section">
+      <div class="grid cols-3">
+        <div class="card stat"><div class="num">${sessCount}</div><div class="lbl">Tashkil etilgan sessiya</div></div>
+        <div class="card stat"><div class="num">${volCount}</div><div class="lbl">Faol volontyor</div></div>
+        <div class="card stat"><div class="num">${totalPoints}</div><div class="lbl">Jami yig'ilgan ball</div></div>
+      </div>
+    </section>
+
+    <section class="lp-section">
+      <span class="eyebrow">Qanday ishlaydi</span>
+      <h2 style="font-size:26px; margin:0 0 22px;">Uch bosqichda — ro'yxatdan tortib mukofotgacha</h2>
+      <div class="grid cols-3">
+        <div class="card">
+          <span class="feature-icon">🔑</span>
+          <span class="eyebrow">01 · Ro'yxatdan o'ting</span>
+          <p style="font-size:14.5px; line-height:1.6; margin:0;">Telegram, Google yoki oddiy forma orqali bir necha soniyada profil oching. Ism, familiya va viloyatingizni ko'rsatish majburiy — bu keyinchalik viloyat kesimidagi reytingda ishlatiladi.</p>
+        </div>
+        <div class="card">
+          <span class="feature-icon">📱</span>
+          <span class="eyebrow">02 · QR bilan check-in</span>
+          <p style="font-size:14.5px; line-height:1.6; margin:0;">Har 3 haftada bo'lib turadigan sessiyaga yoziling, shaxsiy QR-kodingizni oling. Tadbir kuni mentor uni kamera orqali skanerlaydi — siz avtomatik o'sha mentorning jamoasiga biriktirilasiz.</p>
+        </div>
+        <div class="card">
+          <span class="feature-icon">🏆</span>
+          <span class="eyebrow">03 · Ball yig'ing</span>
+          <p style="font-size:14.5px; line-height:1.6; margin:0;">Qatnashish (+${POINTS.checkin}), g'oliblik (+${POINTS.winner}), eng yaxshi debater (+${POINTS.debater}) va do'stlarni taklif qilish (+${POINTS.referral}) uchun ball oling — reytingda ko'tariling.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="lp-section">
+      <span class="eyebrow">Ikki xil kirish</span>
+      <h2 style="font-size:26px; margin:0 0 22px;">Har bir rol uchun o'z paneli</h2>
+      <div class="grid cols-2">
+        <div class="card">
+          <span class="role-badge">👤 Volontyor</span>
+          <p style="font-size:14.5px; line-height:1.7; margin:0 0 10px;">Sessiyalarni ko'rish va ro'yxatdan o'tish, shaxsiy QR-kod va referal havola, ball hisoblagichi va ishtirok tarixi — barchasi shaxsiy kabinetda.</p>
+          <button class="btn ghost" onclick="go('auth')">Volontyor sifatida kirish</button>
+        </div>
+        <div class="card">
+          <span class="role-badge">🛡️ Admin / Mentor</span>
+          <p style="font-size:14.5px; line-height:1.7; margin:0 0 10px;">Sessiya yaratish va boshqarish, kamera orqali QR skanerlash, jamoalarga avtomatik ajratish, g'olib va eng yaxshi debaterga ball berish — alohida kirish orqali.</p>
+          <button class="btn ghost" onclick="go('auth')">Admin / Mentor sifatida kirish</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="lp-section">
+      <span class="eyebrow">Gamifikatsiya</span>
+      <h2 style="font-size:26px; margin:0 0 22px;">Har bir harakat — o'z bali bilan</h2>
+      <div class="grid cols-3">
+        <div class="card"><div class="num" style="font-size:26px; font-weight:800; color:var(--signal-2);">+${POINTS.checkin}</div><p style="font-size:13.5px; margin:8px 0 0;">Sessiyaga kelib, QR orqali check-in qilgani uchun — avtomatik</p></div>
+        <div class="card"><div class="num" style="font-size:26px; font-weight:800; color:var(--signal-2);">+${POINTS.winner}</div><p style="font-size:13.5px; margin:8px 0 0;">Sessiya g'olibi bo'lgani uchun — mentor tomonidan qo'lda</p></div>
+        <div class="card"><div class="num" style="font-size:26px; font-weight:800; color:var(--signal-2);">+${POINTS.debater}</div><p style="font-size:13.5px; margin:8px 0 0;">Eng yaxshi debater nominatsiyasi uchun — mentor tomonidan qo'lda</p></div>
+      </div>
+    </section>
+
+    ${topThree.some(u=>u.points>0) ? `
+    <section class="lp-section">
+      <span class="eyebrow">Hozirgi yetakchilar</span>
+      <h2 style="font-size:26px; margin:0 0 22px;">Reytingdagi top-3</h2>
+      <div class="card">
+        ${topThree.map((u,i)=>`<div class="history-row"><span><span class="rank ${i===0?'gold':i===1?'silver':'bronze'}">${i+1}</span>&nbsp; ${u.firstName} ${u.lastName} <span class="region-pill">${u.region}</span></span><strong>${u.points} ball</strong></div>`).join("")}
+      </div>
+    </section>` : ""}
+
+    ${upcoming.length>0 ? `
+    <section class="lp-section">
+      <span class="eyebrow">Kalendar</span>
+      <h2 style="font-size:26px; margin:0 0 22px;">Yaqinlashib kelayotgan sessiyalar</h2>
+      <div class="card">
+        ${upcoming.map(s=>`<div class="history-row"><span><strong>${s.title}</strong>${s.description?` — <span class="sub" style="margin:0; display:inline;">${s.description.slice(0,70)}${s.description.length>70?'…':''}</span>`:""}</span><span class="sub" style="margin:0;">${fmtDate(s.date)}</span></div>`).join("")}
+      </div>
+    </section>` : ""}
+
+    <section class="lp-section">
+      <span class="eyebrow">Qamrov</span>
+      <h2 style="font-size:26px; margin:0 0 18px;">Butun respublika bo'yicha</h2>
+      <p class="sub">Reyting va sessiyalar ${REGIONS.length} ta viloyat/hudud kesimida filtrlanadi:</p>
+      <div class="region-tagcloud">
+        ${REGIONS.map(r=>`<span class="region-pill">${r}</span>`).join("")}
+      </div>
+    </section>
+
+    <section class="lp-section" style="border-top:none;">
+      <div class="cta-banner">
+        <h2>Bugun qo'shiling, birinchi sessiyangizga ro'yxatdan o'ting</h2>
+        <p>Ro'yxatdan o'tish bir necha soniya vaqt oladi — Ism, familiya va viloyatingizni kiriting, qolganini platforma o'zi hisoblaydi.</p>
+        <button class="btn gold" onclick="go('auth')">Hoziroq boshlash</button>
+      </div>
+    </section>
+  `;
+}
+
+// ---------- AUTH ----------
+let authTab = "user"; // "user" | "admin"
+let userAuthMode = "login";
+let staffAuthMode = "login";
+
+function renderAuth(){
+  return `
+  <div class="auth-wrap">
+    <div class="authtabs">
+      <button class="${authTab==='user'?'active':''}" onclick="setAuthTab('user')">👤 Volontyor</button>
+      <button class="${authTab==='admin'?'active':''}" onclick="setAuthTab('admin')">🛡️ Admin / Mentor</button>
+    </div>
+    <div class="auth-card">${authTab==="user" ? renderUserAuth() : renderAdminAuth()}</div>
+  </div>`;
+}
+
+function renderUserAuth(){
+  const ref = new URLSearchParams(location.search).get("ref");
+  if(userAuthMode==="login") return `
+    <span class="eyebrow">Volontyor kirishi</span>
+    <h1 class="pagehead" style="font-size:26px;">Profilga kirish</h1>
+    <p class="sub">Telefon raqamingiz va parolingiz bilan kiring.</p>
+    <div class="authtabs">
+      <button class="active">Kirish</button><button onclick="setUserAuthMode('register')">Ro'yxatdan o'tish</button>
+    </div>
+    <form id="userLoginForm">
+      <label>Telefon raqam</label><input required id="ul_phone" placeholder="+998 90 123 45 67">
+      <label>Parol</label><input required id="ul_password" type="password" placeholder="Kamida 6 belgi">
+      <div class="btnrow"><button class="btn gold block" type="submit">Kirish</button></div>
+    </form>
+    <div class="divider">yoki</div>
+    <button class="oauth-btn" onclick="oauthUnavailable('Telegram')"><span class="dot" style="background:#27a7e7;"></span> Telegram orqali kirish</button>
+    <button class="oauth-btn" onclick="oauthUnavailable('Google')"><span class="dot" style="background:#ea4335;"></span> Google orqali kirish</button>
+    <p class="note">OAuth tugmalari UI’da saqlandi; haqiqiy integratsiya uchun Telegram bot tokeni va Google OAuth Client ID kerak bo'ladi.</p>`;
+
+  return `
+    <span class="eyebrow">Yangi volontyor</span>
+    <h1 class="pagehead" style="font-size:26px;">Ro'yxatdan o'tish</h1>
+    <div class="authtabs"><button onclick="setUserAuthMode('login')">Kirish</button><button class="active">Ro'yxatdan o'tish</button></div>
+    <form id="registerForm">
+      <label>Ism</label><input required id="rf_first" placeholder="Ism">
+      <label>Familiya</label><input required id="rf_last" placeholder="Familiya">
+      <label>Viloyat</label><select required id="rf_region"><option value="">Tanlang…</option>${REGIONS.map(r=>`<option value="${r}">${r}</option>`).join("")}</select>
+      <label>Telefon raqam</label><input required id="rf_phone" placeholder="+998 90 123 45 67">
+      <label>Parol</label><input required id="rf_password" type="password" minlength="6" placeholder="Kamida 6 belgi">
+      ${ref ? `<div class="note">🔗 Referral havolasi aniqlandi. Ro'yxatdan o'tgach taklif qilgan foydalanuvchiga +${POINTS.referral} ball beriladi.</div>` : ""}
+      <div class="btnrow"><button type="submit" class="btn gold block">Ro'yxatdan o'tish</button></div>
+    </form>`;
+}
+
+function renderAdminAuth(){
+  if(staffAuthMode==="login") return `
+    <span class="eyebrow">Boshqaruv kirishi</span>
+    <h1 class="pagehead" style="font-size:26px;">Admin / Mentor</h1>
+    <p class="sub">Staff hisobingiz telefon va parol bilan himoyalangan.</p>
+    <div class="authtabs"><button class="active">Kirish</button><button onclick="setStaffAuthMode('register')">Yangi staff</button></div>
+    <form id="staffLoginForm">
+      <label>Telefon raqam</label><input required id="sl_phone" placeholder="+998 90 123 45 67">
+      <label>Parol</label><input required id="sl_password" type="password">
+      <div class="btnrow"><button class="btn gold block" type="submit">Panelga kirish</button></div>
+    </form>`;
+  return `
+    <span class="eyebrow">Yangi boshqaruvchi</span>
+    <h1 class="pagehead" style="font-size:26px;">Admin / Mentor yaratish</h1>
+    <div class="authtabs"><button onclick="setStaffAuthMode('login')">Kirish</button><button class="active">Yangi staff</button></div>
+    <form id="adminForm">
+      <label>Ism</label><input required id="af_first" placeholder="Ism">
+      <label>Familiya</label><input required id="af_last" placeholder="Familiya">
+      <label>Viloyat</label><select required id="af_region"><option value="">Tanlang…</option>${REGIONS.map(r=>`<option value="${r}">${r}</option>`).join("")}</select>
+      <label>Telefon raqam</label><input required id="af_phone" placeholder="+998 90 123 45 67">
+      <label>Parol</label><input required id="af_password" type="password" minlength="6">
+      <label>Rol</label><select id="af_role"><option value="mentor">Mentor</option><option value="admin">Admin</option></select>
+      <label>Staff access code</label><input required id="af_code" type="password" placeholder="Serverdagi maxfiy kod">
+      <div class="note">Kod HTML ichida saqlanmaydi; serverdagi <code>STAFF_ACCESS_CODE</code> bilan tekshiriladi.</div>
+      <div class="btnrow"><button type="submit" class="btn ghost block">Hisob yaratish</button></div>
+    </form>`;
+}
+
+function setAuthTab(tab){ authTab=tab; render(); }
+function setUserAuthMode(mode){ userAuthMode=mode; render(); }
+function setStaffAuthMode(mode){ staffAuthMode=mode; render(); }
+function oauthUnavailable(name){ toast(name + " OAuth uchun credentiallar kerak. Hozir telefon + parol ishlaydi."); }
+
+function authError(e){ toast(e?.message || "Kirishda xatolik"); }
+
+function attachAuthHandlers(){
+  const loginForm=document.getElementById("userLoginForm");
+  if(loginForm) loginForm.addEventListener("submit", async e=>{
+    e.preventDefault();
+    try{
+      const data=await api("/auth/login/",{method:"POST",body:JSON.stringify({phone:document.getElementById("ul_phone").value,password:document.getElementById("ul_password").value})});
+      setTokens(data.tokens); await loadDB(); toast("Xush kelibsiz, "+data.user.firstName+"!"); go(data.user.role==="admin"?"admin":data.user.role==="mentor"?"mentor":"home");
+    }catch(err){ authError(err); }
+  });
+
+  const form=document.getElementById("registerForm");
+  if(form) form.addEventListener("submit", async e=>{
+    e.preventDefault();
+    try{
+      const ref=new URLSearchParams(location.search).get("ref");
+      const payload={firstName:document.getElementById("rf_first").value.trim(),lastName:document.getElementById("rf_last").value.trim(),region:document.getElementById("rf_region").value,phone:document.getElementById("rf_phone").value.trim(),password:document.getElementById("rf_password").value,ref};
+      const data=await api("/auth/register/",{method:"POST",body:JSON.stringify(payload)});
+      setTokens(data.tokens); history.replaceState({},"",location.pathname); await loadDB(); toast("Xush kelibsiz, "+data.user.firstName+"!"); go("home");
+    }catch(err){ authError(err); }
+  });
+
+  const staffLogin=document.getElementById("staffLoginForm");
+  if(staffLogin) staffLogin.addEventListener("submit", async e=>{
+    e.preventDefault();
+    try{
+      const data=await api("/auth/login/",{method:"POST",body:JSON.stringify({phone:document.getElementById("sl_phone").value,password:document.getElementById("sl_password").value})});
+      if(!["admin","mentor"].includes(data.user.role)){ clearTokens(); throw new Error("Bu hisob staff emas."); }
+      setTokens(data.tokens); await loadDB(); toast("Xush kelibsiz, "+data.user.firstName+"!"); go(data.user.role==="admin"?"admin":"mentor");
+    }catch(err){ authError(err); }
+  });
+
+  const aform=document.getElementById("adminForm");
+  if(aform) aform.addEventListener("submit", async e=>{
+    e.preventDefault();
+    try{
+      const payload={firstName:document.getElementById("af_first").value.trim(),lastName:document.getElementById("af_last").value.trim(),region:document.getElementById("af_region").value,phone:document.getElementById("af_phone").value.trim(),password:document.getElementById("af_password").value,role:document.getElementById("af_role").value,accessCode:document.getElementById("af_code").value};
+      const data=await api("/auth/staff-register/",{method:"POST",body:JSON.stringify(payload)});
+      setTokens(data.tokens); await loadDB(); toast("Staff hisob yaratildi"); go(data.user.role==="admin"?"admin":"mentor");
+    }catch(err){ authError(err); }
+  });
+}
+
+async function logout(){ clearTokens(); await loadDB(); route="landing"; render(); }
+function addHistoryNote(){ /* PointEvent serverda saqlanadi */ }
+
+// ---------- HOME / SESSIONS ----------
+function renderHome(){
+  const u = currentUser();
+  if(db.sessions.length===0){
+    return `
+      <span class="eyebrow">Sessiyalar</span>
+      <h1 class="pagehead">Hozircha sessiya yo'q</h1>
+      <p class="sub">Adminlar yangi sessiya yaratganida, u shu yerda ko'rinadi.</p>
+      <div class="empty"><div class="big">🗓️</div>Kuting yoki admin bo'lsangiz, Admin panelidan sessiya qo'shing.</div>
+    `;
+  }
+  const sorted = [...db.sessions].sort((a,b)=> new Date(a.date) - new Date(b.date));
+  return `
+    <span class="eyebrow">Kelgusi tadbirlar</span>
+    <h1 class="pagehead">Sessiyalar</h1>
+    <p class="sub">Sessiyaga ro'yxatdan o'ting va tadbir kuni ko'rsatish uchun shaxsiy QR-kodingizni oling.</p>
+    <div class="grid cols-3">
+      ${sorted.map(s=>sessionCard(s,u)).join("")}
+    </div>
+  `;
+}
+
+function sessionCard(s,u){
+  const reg = db.registrations.find(r=>r.sessionId===s.id && r.userId===u.id);
+  const regCount = db.registrations.filter(r=>r.sessionId===s.id).length;
+  return `
+  <div class="card session-card">
+    <div class="session-cover">${s.cover?`<img src="${s.cover}">`:""}</div>
+    <div class="session-body">
+      <span class="session-date">${fmtDate(s.date)} ${s.time?("· "+s.time):""}</span>
+      <h3 class="session-title">${s.title}</h3>
+      <div class="session-desc">${s.description||""}</div>
+      <div class="mini-flex">
+        <span class="region-pill">${regCount} ro'yxatdan o'tgan</span>
+        ${reg ? statusBadge(reg.status) : ""}
+      </div>
+      ${reg
+        ? `<button class="btn ghost block" onclick="openQR('${s.id}')">QR-kodni ko'rish</button>`
+        : `<button class="btn block" onclick="registerForSession('${s.id}')">Ro'yxatdan o'tish</button>`
+      }
+    </div>
+  </div>`;
+}
+function statusBadge(status){
+  if(status==="keldi") return `<span class="badge ok">✓ Keldi</span>`;
+  return `<span class="badge wait">Kutilmoqda</span>`;
+}
+
+async function registerForSession(sessionId){
+  try{
+    await api(`/sessions/${sessionId}/register/`, {method:"POST", body:JSON.stringify({})});
+    await loadDB(); toast("Ro'yxatdan o'tdingiz! QR-kodingiz tayyor."); render(); setTimeout(()=>openQR(sessionId),120);
+  }catch(e){ toast(e.message); }
+}
+
+function openQR(sessionId){
+  const u = currentUser();
+  const reg = db.registrations.find(r=>r.sessionId===sessionId && r.userId===u.id);
+  const s = db.sessions.find(x=>x.id===sessionId);
+  if(!reg) return;
+  const bg = document.createElement("div");
+  bg.className = "modal-bg";
+  bg.innerHTML = `
+    <div class="modal" style="text-align:center;">
+      <button class="close-x" onclick="this.closest('.modal-bg').remove()">✕</button>
+      <span class="eyebrow">Shaxsiy QR-kod</span>
+      <h3 style="margin-top:0;">${s.title}</h3>
+      <p class="sub" style="margin:0 auto 16px;">Tadbir kuni mentorga shu kodni ko'rsating.</p>
+      <div class="qr-box" id="qrTarget"></div>
+      <div style="margin-top:14px;">${statusBadge(reg.status)}</div>
+    </div>
+  `;
+  document.body.appendChild(bg);
+  new QRCode(document.getElementById("qrTarget"), {
+    text: JSON.stringify({code:reg.code, sid:sessionId, uid:u.id}),
+    width:200, height:200, colorDark:"#123c32", colorLight:"#ffffff"
+  });
+}
+
+// ---------- DASHBOARD ----------
+function renderDashboard(){
+  const u = currentUser();
+  const myRegs = db.registrations.filter(r=>r.userId===u.id);
+  const sortedUsers = [...db.users].sort((a,b)=>b.points-a.points);
+  const rank = sortedUsers.findIndex(x=>x.id===u.id)+1;
+  const refLink = location.origin + location.pathname + "?ref=" + u.id;
+  const upcoming = myRegs.filter(r=>r.status!=="keldi").map(r=>({...r, s:db.sessions.find(s=>s.id===r.sessionId)})).filter(r=>r.s).sort((a,b)=>new Date(a.s.date)-new Date(b.s.date))[0];
+
+  return `
+    <span class="eyebrow">Shaxsiy kabinet</span>
+    <h1 class="pagehead">${u.firstName} ${u.lastName}</h1>
+    <p class="sub">${u.region} ${u.phone?(" · "+u.phone):""} · ${roleLabel(u.role)}</p>
+
+    <div class="grid cols-3" style="margin-bottom:22px;">
+      <div class="card stat"><div class="num">${u.points}</div><div class="lbl">Jami ball</div></div>
+      <div class="card stat"><div class="num">#${rank}</div><div class="lbl">Umumiy reyting</div></div>
+      <div class="card stat"><div class="num">${myRegs.filter(r=>r.status==='keldi').length}</div><div class="lbl">Qatnashilgan sessiya</div></div>
+    </div>
+
+    <div class="grid cols-2">
+      <div class="card">
+        <span class="eyebrow">Faol QR-kod</span>
+        ${upcoming ? `
+          <p style="margin:6px 0 12px; font-size:14px;"><strong>${upcoming.s.title}</strong><br><span class="sub" style="margin:0;">${fmtDate(upcoming.s.date)}</span></p>
+          <button class="btn gold" onclick="openQR('${upcoming.s.id}')">QR-kodni ko'rsatish</button>
+        ` : `<p class="sub">Hozircha faol sessiyangiz yo'q. Sessiyalar bo'limidan ro'yxatdan o'ting.</p>`}
+      </div>
+      <div class="card">
+        <span class="eyebrow">Taklif havolasi</span>
+        <p class="sub" style="margin:6px 0 10px;">Do'stingiz shu havola orqali ro'yxatdan o'tsa, +${POINTS.referral} ball olasiz.</p>
+        <code class="reflink" id="reflinkCode">${refLink}</code>
+        <button class="btn ghost" style="margin-top:10px;" onclick="copyRef()">Nusxalash</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px;">
+      <span class="eyebrow">Tarix</span>
+      ${myRegs.length===0 ? `<div class="empty">Hali tarix yo'q</div>` : myRegs.map(r=>{
+        const s = db.sessions.find(x=>x.id===r.sessionId);
+        if(!s) return "";
+        let pts = r.status==='keldi' ? POINTS.checkin : 0;
+        if(r.awardedWinner) pts += POINTS.winner;
+        if(r.awardedDebater) pts += POINTS.debater;
+        return `<div class="history-row">
+          <span>${s.title} <span class="sub" style="display:inline;">— ${fmtDate(s.date)}</span></span>
+          <span>${statusBadge(r.status)} ${pts>0?`<strong>+${pts}</strong>`:""}</span>
+        </div>`;
+      }).join("")}
+    </div>
+  `;
+}
+function copyRef(){
+  const el = document.getElementById("reflinkCode");
+  navigator.clipboard?.writeText(el.textContent).then(()=>toast("Havola nusxalandi")).catch(()=>toast("Nusxalab bo'lmadi — qo'lda tanlang"));
+}
+
+// ---------- LEADERBOARD ----------
+let lbFilter = "all";
+function renderLeaderboard(){
+  const users = db.users.filter(u=>u.role!=="admin" || db.users.length<3);
+  const filtered = lbFilter==="all" ? users : users.filter(u=>u.region===lbFilter);
+  const sorted = [...filtered].sort((a,b)=>b.points-a.points);
+  const regionsInUse = [...new Set(db.users.map(u=>u.region))];
+  return `
+    <span class="eyebrow">Reyting</span>
+    <h1 class="pagehead">Yetakchilar jadvali</h1>
+    <p class="sub">Respublika bo'yicha umumiy reyting yoki viloyat kesimida ko'ring.</p>
+    <div class="pill-filters">
+      <button class="${lbFilter==='all'?'active':''}" onclick="setLbFilter('all')">Respublika bo'yicha</button>
+      ${regionsInUse.map(r=>`<button class="${lbFilter===r?'active':''}" onclick="setLbFilter('${r}')">${r}</button>`).join("")}
+    </div>
+    <div class="card">
+      <table>
+        <thead><tr><th>#</th><th>Ism</th><th>Viloyat</th><th style="text-align:right;">Ball</th></tr></thead>
+        <tbody>
+          ${sorted.length===0 ? `<tr><td colspan="4"><div class="empty">Bu filtrda hech kim yo'q</div></td></tr>` : sorted.map((u,i)=>`
+            <tr>
+              <td><span class="rank ${i===0?'gold':i===1?'silver':i===2?'bronze':''}">${i+1}</span></td>
+              <td style="font-weight:700;">${u.firstName} ${u.lastName}</td>
+              <td><span class="region-pill">${u.region}</span></td>
+              <td style="text-align:right; font-weight:800;">${u.points}</td>
+            </tr>`).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+function setLbFilter(f){ lbFilter=f; render(); }
+
+// ---------- MENTOR PANEL ----------
+function renderMentor(){
+  const u = currentUser();
+  const mySessions = db.sessions;
+  if(mySessions.length===0){
+    return `<span class="eyebrow">Mentor paneli</span><h1 class="pagehead">Sessiya mavjud emas</h1><div class="empty">Avval admin sessiya yaratishi kerak.</div>`;
+  }
+  return `
+    <span class="eyebrow">Mentor paneli</span>
+    <h1 class="pagehead">Tezkor check-in</h1>
+    <p class="sub">Sessiyani tanlang, so'ng ishtirokchining QR-kodini skanerlang yoki ismini qidirib qo'lda belgilang.</p>
+
+    <label>Sessiya</label>
+    <select id="mentorSessionSelect" onchange="selectMentorSession(this.value)">
+      <option value="">Tanlang…</option>
+      ${mySessions.map(s=>`<option value="${s.id}" ${mentorScanningSession===s.id?"selected":""}>${s.title} — ${fmtDate(s.date)}</option>`).join("")}
+    </select>
+
+    <div id="mentorPanelBody">${mentorScanningSession ? mentorSessionBody(mentorScanningSession) : ""}</div>
+  `;
+}
+function selectMentorSession(id){ mentorScanningSession = id || null; render(); }
+
+function mentorSessionBody(sessionId){
+  const s = db.sessions.find(x=>x.id===sessionId);
+  const regs = db.registrations.filter(r=>r.sessionId===sessionId);
+  const myTeam = mentorTeamNumber();
+  return `
+    <div class="grid cols-2" style="margin-top:20px;">
+      <div class="card">
+        <span class="eyebrow">Kamera skaner</span>
+        <p class="sub" style="margin:4px 0 12px;">Sizning jamoangiz: <span class="team-tag">Jamoa ${myTeam}</span></p>
+        <button class="btn gold" onclick="startScanner('${sessionId}')" id="scanStartBtn">Kamerani ochish</button>
+        <div id="scanreader" style="margin-top:14px;"></div>
+        <div class="divider">yoki qo'lda</div>
+        <label>Ishtirokchini qidirish (ism)</label>
+        <input id="manualSearch" placeholder="Ism yoki familiya" oninput="renderManualResults('${sessionId}', this.value)">
+        <div id="manualResults"></div>
+      </div>
+      <div class="card">
+        <span class="eyebrow">Ishtirokchilar (${regs.length})</span>
+        <table>
+          <thead><tr><th>Ism</th><th>Holat</th><th>Jamoa</th><th></th></tr></thead>
+          <tbody id="mentorRegTable">${mentorRegRows(sessionId)}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+function mentorRegRows(sessionId){
+  const regs = db.registrations.filter(r=>r.sessionId===sessionId);
+  if(regs.length===0) return `<tr><td colspan="4"><div class="empty">Hali hech kim ro'yxatdan o'tmagan</div></td></tr>`;
+  return regs.map(r=>{
+    const usr = db.users.find(x=>x.id===r.userId);
+    if(!usr) return "";
+    return `<tr>
+      <td>${usr.firstName} ${usr.lastName}</td>
+      <td>${statusBadge(r.status)}</td>
+      <td>${r.teamId? `<span class="team-tag">Jamoa ${r.teamId}</span>`:"—"}</td>
+      <td>
+        ${r.status!=='keldi' ? `<button class="btn ghost" style="padding:6px 12px; font-size:12px;" onclick="manualCheckin('${sessionId}','${r.userId}')">Keldi deb belgilash</button>` : awardButtons(sessionId, r.userId)}
+      </td>
+    </tr>`;
+  }).join("");
+}
+function awardButtons(sessionId,userId){
+  const r = db.registrations.find(x=>x.sessionId===sessionId && x.userId===userId);
+  return `
+    <button class="btn ghost" style="padding:6px 10px; font-size:11.5px;" ${r.awardedWinner?"disabled":""} onclick="awardPoints('${sessionId}','${userId}','winner')">${r.awardedWinner?"🏆 G'olib":"🏆 G'olib deb belgilash"}</button>
+    <button class="btn ghost" style="padding:6px 10px; font-size:11.5px;" ${r.awardedDebater?"disabled":""} onclick="awardPoints('${sessionId}','${userId}','debater')">${r.awardedDebater?"⭐ Debater":"⭐ Eng yaxshi debater"}</button>
+  `;
+}
+function mentorTeamNumber(){
+  const u = currentUser();
+  const mentors = db.users.filter(x=>x.role==="mentor").sort((a,b)=>a.joined-b.joined);
+  const idx = mentors.findIndex(x=>x.id===u.id);
+  return idx>=0 ? idx+1 : 1;
+}
+
+function renderManualResults(sessionId, q){
+  const box = document.getElementById("manualResults");
+  if(!q || q.trim().length<1){ box.innerHTML=""; return; }
+  const regs = db.registrations.filter(r=>r.sessionId===sessionId);
+  const matches = regs.map(r=>({r, u:db.users.find(x=>x.id===r.userId)}))
+    .filter(x=>x.u && (x.u.firstName+" "+x.u.lastName).toLowerCase().includes(q.toLowerCase()));
+  box.innerHTML = matches.length===0 ? `<p class="sub">Topilmadi</p>` : matches.map(x=>`
+    <div class="mini-flex" style="padding:8px 0; border-bottom:1px solid var(--line);">
+      <span>${x.u.firstName} ${x.u.lastName} ${statusBadge(x.r.status)}</span>
+      ${x.r.status!=='keldi' ? `<button class="btn ghost" style="padding:5px 10px; font-size:12px;" onclick="manualCheckin('${sessionId}','${x.u.id}')">Keldi</button>` : `<span style="font-size:12px;">✓</span>`}
+    </div>`).join("");
+}
+
+async function manualCheckin(sessionId, userId){
+  try{ await api("/checkin/",{method:"POST",body:JSON.stringify({sessionId,userId})}); await loadDB(); toast("Check-in muvaffaqiyatli"); render(); }
+  catch(e){ toast(e.message); }
+}
+
+async function awardPoints(sessionId, userId, kind){
+  try{ await api("/award/",{method:"POST",body:JSON.stringify({sessionId,userId,kind})}); await loadDB(); toast(kind==="winner"?"G'olib ballari berildi":"Debater ballari berildi"); render(); }
+  catch(e){ toast(e.message); }
+}
+
+function startScanner(sessionId){
+  const readerEl=document.getElementById("scanreader");
+  document.getElementById("scanStartBtn").style.display="none";
+  html5QrInstance=new Html5Qrcode("scanreader");
+  html5QrInstance.start({facingMode:"environment"},{fps:10,qrbox:230},async decodedText=>{
+    try{
+      const data=JSON.parse(decodedText);
+      if(data.sid!==sessionId){ toast("QR-kod ushbu sessiyaga tegishli emas"); return; }
+      await api("/checkin/",{method:"POST",body:JSON.stringify({sessionId,code:data.code})});
+      await loadDB();
+      const table=document.getElementById("mentorRegTable"); if(table) table.innerHTML=mentorRegRows(sessionId);
+      toast("QR check-in muvaffaqiyatli");
+    }catch(e){ toast(e.message || "QR-kodni o'qib bo'lmadi"); }
+  },()=>{}).catch(()=>{ readerEl.innerHTML=`<p class="sub">Kameraga ruxsat berilmadi yoki topilmadi. Qo'lda qidiruvdan foydalaning.</p>`; });
+}
+
+// ---------- ADMIN ----------
+function renderAdmin(){
+  return `
+    <span class="eyebrow">Admin</span>
+    <h1 class="pagehead">Boshqaruv paneli</h1>
+    <div class="grid cols-2">
+      <div class="card">
+        <span class="eyebrow">Yangi sessiya yaratish</span>
+        <form id="sessionForm">
+          <label>Sarlavha</label>
+          <input required id="sf_title" placeholder="Masalan: Debat kechasi #4">
+          <label>Sana</label>
+          <input required type="date" id="sf_date">
+          <label>Vaqt</label>
+          <input type="time" id="sf_time">
+          <label>Tavsif</label>
+          <textarea id="sf_desc" placeholder="Sessiya haqida qisqacha"></textarea>
+          <label>Muqova rasmi</label>
+          <input type="file" id="sf_cover" accept="image/*">
+          <div class="btnrow"><button class="btn gold block" type="submit">Sessiya yaratish</button></div>
+        </form>
+      </div>
+      <div class="card">
+        <span class="eyebrow">Mavjud sessiyalar (${db.sessions.length})</span>
+        ${db.sessions.length===0 ? `<div class="empty">Hali sessiya yo'q</div>` : db.sessions.map(s=>{
+          const count = db.registrations.filter(r=>r.sessionId===s.id).length;
+          const came = db.registrations.filter(r=>r.sessionId===s.id && r.status==='keldi').length;
+          return `<div class="history-row">
+            <span><strong>${s.title}</strong><br><span class="sub" style="margin:0;">${fmtDate(s.date)} · ${came}/${count} keldi</span></span>
+            <button class="close-x" onclick="deleteSession('${s.id}')" title="O'chirish">🗑️</button>
+          </div>`;
+        }).join("")}
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px;">
+      <span class="eyebrow">Foydalanuvchilar (${db.users.length})</span>
+      <table>
+        <thead><tr><th>Ism</th><th>Viloyat</th><th>Rol</th><th>Ball</th></tr></thead>
+        <tbody>
+          ${db.users.map(u=>`<tr><td>${u.firstName} ${u.lastName}</td><td>${u.region}</td><td>${roleLabel(u.role)}</td><td>${u.points}</td></tr>`).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+async function deleteSession(id){
+  if(!confirm("Sessiyani o'chirmoqchimisiz? Tegishli ro'yxatdan o'tishlar ham o'chadi.")) return;
+  try{ await api(`/sessions/${id}/`,{method:"DELETE"}); await loadDB(); toast("Sessiya o'chirildi"); render(); }
+  catch(e){ toast(e.message); }
+}
+
+// ---------- post-render bindings ----------
+function afterRender(){
+  const sf=document.getElementById("sessionForm");
+  if(sf) sf.addEventListener("submit", async e=>{
+    e.preventDefault();
+    const title=document.getElementById("sf_title").value.trim();
+    const date=document.getElementById("sf_date").value;
+    const time=document.getElementById("sf_time").value;
+    const description=document.getElementById("sf_desc").value.trim();
+    const fileInput=document.getElementById("sf_cover");
+    if(!title||!date){ toast("Sarlavha va sana majburiy"); return; }
+    try{
+      let cover="";
+      if(fileInput.files[0]){
+        if(fileInput.files[0].size > 1_400_000){ toast("Rasm 1.4 MB dan kichik bo'lsin"); return; }
+        cover=await fileToDataUrl(fileInput.files[0]);
+      }
+      await api("/sessions/",{method:"POST",body:JSON.stringify({title,date,time:time||null,description,cover})});
+      await loadDB(); toast("Sessiya yaratildi"); route="admin"; render();
+    }catch(err){ toast(err.message); }
+  });
+}
+function fileToDataUrl(file){
+  return new Promise((res)=>{
+    const r = new FileReader();
+    r.onload = ()=>res(r.result);
+    r.readAsDataURL(file);
+  });
+}
+
+// ---------- boot ----------
+async function boot(){
+  document.getElementById("app").innerHTML = `<main><div class="empty"><div class="big">⏳</div>Server bilan bog'lanmoqda…</div></main>`;
+  try{ await loadDB(); render(); }
+  catch(e){ document.getElementById("app").innerHTML = `<main><div class="empty"><div class="big">⚠️</div>Backend bilan bog'lanib bo'lmadi: ${e.message}</div></main>`; }
+}
+boot();
+</script>
+</body>
+</html>

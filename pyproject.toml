@@ -1,0 +1,7 @@
+[project]
+name = "volontyor-plus"
+version = "1.0.0"
+requires-python = ">=3.12,<3.15"
+
+[tool.vercel.scripts]
+build = "python manage.py migrate --noinput"
